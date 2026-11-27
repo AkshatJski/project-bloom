@@ -77,8 +77,8 @@ export function buildLily(cloud, frame) {
     }
   }
 
-  const US = 28; // samples along the petal
-  const VS = 15; // samples across it
+  const US = 32; // samples along the petal
+  const VS = 17; // samples across it
 
   const CLOSED = { tilt: 0.07, curl: 0.55, cup: 0.55, taper: 0.62 };
   const OPEN = { tilt: 1.20, cup: 1.10, taper: 0.52 };
@@ -112,8 +112,8 @@ export function buildLily(cloud, frame) {
     const cosA = Math.cos(az);
     const sinA = Math.sin(az);
     const lift = 0.10 + rnd() * 0.07;
-    for (let i = 0; i <= 9; i++) {
-      const t = i / 9;
+    for (let i = 0; i <= 11; i++) {
+      const t = i / 11;
       const r = 0.05 + 0.13 * t;
       const y = lift * (1 - 0.35 * t * t);
       const c = [r, y, 0];
@@ -121,6 +121,16 @@ export function buildLily(cloud, frame) {
       const jitter = (rnd() - 0.5) * 0.006;
       put(cloud, frame, c, o, cosA, sinA, col, t, null, jitter);
     }
+  }
+
+  // Pistil: a central column rising from the flower's heart, so each lily
+  // has a readable centre instead of blending into its neighbours.
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    const y = 0.04 + t * 0.42;
+    const c = [0, y * 0.35, 0];
+    const o = [0, y, 0];
+    put(cloud, frame, c, o, 1, 0, col, t, null);
   }
 }
 
@@ -147,8 +157,8 @@ export function buildRose(cloud, frame) {
     }
   }
 
-  const US = 16;
-  const VS = 12;
+  const US = 19;
+  const VS = 14;
 
   for (let p = 0; p < petals.length; p++) {
     const petal = petals[p];
@@ -224,11 +234,11 @@ function put(cloud, frame, c, o, cosA, sinA, col, u, v, jitter = 0) {
 
   // Petals are mostly flat in colour, but glyph density carries the shape:
   // brighter along the midrib/tip, darker at the rim so each petal reads.
-  let tone = 0.30 + 0.44 * u;
+  let tone = 0.22 + 0.60 * u;
   if (v !== null) {
     const av = Math.abs(v);
     tone += 0.18 * (1 - v * v);
-    if (av > 0.78) tone -= (av - 0.78) * 1.6;
+    if (av > 0.80) tone -= (av - 0.80) * 1.8;
   }
   if (tone < 0) tone = 0;
   else if (tone > 1) tone = 1;

@@ -35,7 +35,11 @@ export const CONFIG = {
   note: {
     from: '',
     paragraphs: [
-      'PLACEHOLDER — the note goes here.',
+      'Happy Birthday Himadri! Wishing you a day filled with Love, Joy, and Happiness. May this year bring you countless blessings and unforgettable memories. Enjoy your special day to the fullest!',
+      'Ik we do not talk much nowdays kinda busy with lives, but I want you to know that you are always in my thoughts and heart. I hope this little birthday present brings you happiness you deserve and more.',
+      'I hope this birthday is just the beginning of a year filled with happy memories, wonderful moments, and shining dreams. May your birthday be as special as you are!',
+      'Always and Always with you Dear and would have called but let us refrain from that for now 😋 Do not wanna Take all of your time 👀 and frankly aaj gali nhi khana chata tere muh se 😋. So, Here is a little something for you with love and care. Hope you like it.',
+      'Happy Birthday Himadri (my Dearest Luv 🫶)! 🎉🎂🎁', 
     ],
   },
 
