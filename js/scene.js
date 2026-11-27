@@ -59,6 +59,7 @@ export class Scene {
     this.reduced = false;
     this.petals = [];
     this.petalClock = 0;
+    this.confetti = [];
     this.rnd = mulberry32(0x9e3779b9);
 
     this.cam = { ppu: 200, cx: 0, cy: 0, yaw: 0, pitch: 0 };
@@ -118,9 +119,10 @@ export class Scene {
     this.flowers = this.bouquet.flowers;
 
     // Extra palette slots, appended after the flower materials:
-    //   [ sky ×3 ][ title rose, title cream ][ cake… ]
+    //   [ sky ×3 ][ title rose, title cream ][ cake… ][ confetti ×6 ]
     const B = this.bouquet.colours.length;
     const sky = ['#ffffff', '#cfe0ff', '#ffe9cf'];
+    const confetti = ['#ff5f8f', '#ffd166', '#7ee0a1', '#8ab6ff', '#c99bff', '#fff4e0'];
     this.skyStart = B;
     this.titleRose = B + 3;
     this.titleCream = B + 4;
@@ -130,12 +132,15 @@ export class Scene {
     this.cake = buildCake(B + 5);
     this.candles = this.cake.candles;
     this.candleLife = this.candles.map(() => 1);
+    this.confettiStart = B + 5 + this.cake.colours.length;
     this.smoke.length = 0;
+    this.confetti.length = 0;
     this.blown = false;
     this.blowAt = -1;
 
     this.grid.setPalette([
-      ...this.bouquet.colours, ...sky, '#f7c3d4', '#e8e2d6', ...this.cake.colours,
+      ...this.bouquet.colours, ...sky, '#f7c3d4', '#e8e2d6',
+      ...this.cake.colours, ...confetti,
     ]);
 
     this.t = 0;
@@ -300,6 +305,52 @@ export class Scene {
     }
   }
 
+  /* ────────────────────────────────────────────────────────────── confetti */
+
+  /**
+   * A burst of confetti at the moment the wish is made. These are world-space
+   * points like the petals, so they obey the same camera and are occluded by
+   * the cake correctly — no separate 2D particle system needed.
+   */
+  spawnConfetti() {
+    if (this.reduced) return;
+    const r = this.rnd;
+
+    // A wide, dense fan: the cake sits in a narrow column, so the confetti
+    // only becomes readable once it has travelled past the bouquet into the
+    // black either side of it.
+    for (let i = 0; i < 240; i++) {
+      const a = r() * TAU;
+      const speed = 0.55 + r() * 1.05;
+      this.confetti.push({
+        x: (r() - 0.5) * 0.22,
+        y: -0.50 + (r() - 0.5) * 0.12,
+        z: -0.90 + (r() - 0.5) * 0.16,
+        vx: Math.cos(a) * speed,
+        vy: 0.30 + r() * 0.75,
+        vz: Math.sin(a) * speed * 0.30,
+        life: 0,
+        max: 2.1 + r() * 1.5,
+        slot: this.confettiStart + ((r() * 6) | 0),
+        glyph: r() < 0.5 ? 6 : r() < 0.85 ? 7 : 0, // '+', '*', '.'
+      });
+    }
+  }
+
+  updateConfetti(dt) {
+    for (let i = this.confetti.length - 1; i >= 0; i--) {
+      const c = this.confetti[i];
+      c.life += dt;
+      c.vy -= 1.7 * dt;   // gravity
+      c.vx *= 0.985;      // air drag
+      c.vz *= 0.985;
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      c.z += c.vz * dt;
+      if (c.life >= c.max || c.y < -1.9) this.confetti.splice(i, 1);
+    }
+  }
+
   /* ─────────────────────────────────────────────────────────────── render */
 
   update(dt) {
@@ -307,6 +358,7 @@ export class Scene {
     if (!this.reduced) this.t += dt;
     this.applyTimeline();
     this.updatePetals(dt);
+    this.updateConfetti(dt);
 
     // Candles go out one after another, a tenth of a second apart, so the
     // blow reads as a sweep across the cake rather than a switch.
@@ -384,6 +436,21 @@ export class Scene {
       if (shade < 1) shade = 1;
 
       g.plotZ(col, row, fade > 0.6 ? 8 : 4, p.slot * 8 + shade, Z);
+    }
+  }
+
+  drawConfetti() {
+    const g = this.grid;
+    for (const c of this.confetti) {
+      const fade = 1 - c.life / c.max;
+      if (fade <= 0.05) continue;
+
+      const p = this.project(c.x, c.y, c.z);
+      const col = ((p.sx - g.originX) / g.cw) | 0;
+      const row = ((p.sy - g.originY) / g.ch) | 0;
+
+      const shade = Math.max(1, Math.round(fade * 7));
+      g.plotZ(col, row, c.glyph, c.slot * 8 + shade, p.z - 0.05);
     }
   }
 
@@ -510,6 +577,8 @@ export class Scene {
         });
       }
     }
+
+    this.spawnConfetti();
     return true;
   }
 
@@ -529,6 +598,7 @@ export class Scene {
     this.drawFlames();
     this.drawSmoke();
     this.drawFalling();
+    this.drawConfetti();
     const letters = g.rasterise();
     g.present();
     return letters;

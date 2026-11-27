@@ -149,6 +149,27 @@ $('save-btn').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 });
 
+$('save-img').addEventListener('click', () => {
+  // The stage canvas is transparent (the black comes from the page CSS), so
+  // a raw toDataURL would download a see-through image. Composite it onto
+  // black first — the PNG then matches exactly what is on screen.
+  const src = scene.canvas;
+  const out = document.createElement('canvas');
+  out.width = src.width;
+  out.height = src.height;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(src, 0, 0);
+
+  const a = document.createElement('a');
+  a.href = out.toDataURL('image/png');
+  a.download = 'bouquet.png';
+  document.body.append(a);
+  a.click();
+  a.remove();
+});
+
 const codeBtn = $('code-toggle');
 
 function toggleCode(force) {

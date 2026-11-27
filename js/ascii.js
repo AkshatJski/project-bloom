@@ -112,7 +112,7 @@ export class GlyphGrid {
 
     this.zbuf = new Float32Array(cols * rows);
     this.cellGlyph = new Uint8Array(cols * rows);
-    this.cellCol = new Uint8Array(cols * rows);
+    this.cellCol = new Uint16Array(cols * rows);
 
     this.atlas = this._buildAtlas();
   }
@@ -166,7 +166,7 @@ export class GlyphGrid {
 
   /**
    * Turn a list of hex colours into a palette of 8 depth steps each, so a
-   * point only has to carry one byte: material × 8 + shade.
+   * point only has to carry one small integer: material × 8 + shade.
    */
   setPalette(colours) {
     this.palette = [];
