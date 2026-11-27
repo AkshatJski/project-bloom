@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A bouquet grown out of characters.">
+<title>Bloom</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f7c3d4' font-family='monospace'%3E*%3C/text%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="css/ascii.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── the bouquet ─────────────────────────────────────────────────── -->
+  <div class="stage" id="stage">
+    <canvas id="stage-canvas" role="img" aria-label="A bouquet of flowers drawn entirely with characters, growing from a bundle of stems."></canvas>
+
+    <header class="headline">
+      <h1 class="sr-only" id="headline">Happy birthday</h1>
+    </header>
+  </div>
+
+  <!-- ── the words ───────────────────────────────────────────────────── -->
+  <footer class="hud">
+    <p class="dedication" id="dedication">FOR YOU</p>
+    <p class="who" id="who" hidden></p>
+
+    <div class="wish">
+      <button type="button" class="wish__btn" id="wish-btn">
+        <span class="wish__spark" aria-hidden="true">✦</span>
+        <span id="wish-label">blow the candles · make a wish</span>
+      </button>
+    </div>
+
+    <div class="hud__bar">
+      <div class="stats" aria-hidden="true">
+        <p class="stats__handle" id="handle">@bloom</p>
+        <div class="stats__grid">
+          <span id="s-open">lilies open 0/19</span>
+          <span id="s-petals">petals falling 0</span>
+          <span id="s-letters">letters 0</span>
+          <span id="s-fps">— fps</span>
+        </div>
+      </div>
+
+      <div class="tools">
+        <button type="button" class="tool" id="mode-btn" aria-label="Switch to roses">
+          <span class="tool__key">mode</span>
+          <span class="tool__val" id="mode-val">lily</span>
+        </button>
+        <button type="button" class="tool" id="save-btn" aria-label="Download the bouquet as a text file">
+          <span class="tool__key">save</span>
+          <span class="tool__val">.txt</span>
+        </button>
+        <button type="button" class="tool" id="replay-btn" aria-label="Replay the bloom">
+          <span class="tool__key">replay</span>
+        </button>
+        <button type="button" class="tool tool--code" id="code-toggle"
+                aria-expanded="false" aria-controls="panel" aria-label="Show the source code">
+          <span class="tool__key" aria-hidden="true">&lt;/&gt;</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── the note ────────────────────────────────────────────────────── -->
+  <div class="note" id="note" hidden>
+    <div class="note__card" role="dialog" aria-modal="true" aria-labelledby="note-title">
+      <p class="note__title" id="note-title">wish made</p>
+      <div class="note__body" id="note-body"></div>
+      <button type="button" class="note__close" id="note-close">close</button>
+    </div>
+  </div>
+
+  <!-- ── the source ──────────────────────────────────────────────────── -->
+  <section class="panel" id="panel" aria-hidden="true" aria-label="The source code that draws the bouquet">
+    <div class="panel__bar">
+      <span class="panel__file" id="panel-file">bouquet.js</span>
+      <span class="panel__run"><i class="dot"></i> running · <b id="panel-fps">—</b> fps</span>
+    </div>
+    <div class="panel__body">
+      <pre class="code" id="code" tabindex="0"><code id="code-body"></code></pre>
+    </div>
+  </section>
+
+</div>
+
+<noscript>
+  <p class="noscript">This page draws itself with JavaScript. Turn it on and reload.</p>
+</noscript>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

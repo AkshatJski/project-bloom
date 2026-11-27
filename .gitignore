@@ -1,0 +1,22 @@
+# Local-only engineering documents (kept private by project convention)
+decision.md
+Flow.md
+learn.md
+report.md
+TECHNICAL-GUIDE.md
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+
+# Tooling
+node_modules/
+.vercel
+dist/
+
+reference/
+tools/_*.mjs

@@ -1,0 +1,14 @@
+{
+  "name": "bloom-birthday",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single-page ASCII-art bouquet (lilies & roses) — vanilla Canvas 2D, zero dependencies.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve . -l 4173",
+    "check": "node tools/check.mjs",
+    "smoke": "node tools/smoke.mjs"
+  },
+  "keywords": ["ascii-art", "canvas", "generative-art", "birthday", "flowers"],
+  "license": "MIT"
+}
