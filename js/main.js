@@ -163,6 +163,7 @@ codeBtn.addEventListener('click', () => toggleCode());
 
 const wishBtn = $('wish-btn');
 const wishLabel = $('wish-label');
+const noteBtn = $('note-btn');
 const noteEl = $('note');
 
 if (CONFIG.wishLabel) wishLabel.textContent = CONFIG.wishLabel;
@@ -195,6 +196,7 @@ function blow() {
 }
 
 wishBtn.addEventListener('click', blow);
+noteBtn.addEventListener('click', showNote);
 
 $('note-close').addEventListener('click', () => {
   noteEl.hidden = true;

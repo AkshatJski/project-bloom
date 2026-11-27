@@ -198,6 +198,45 @@ body {
 
 .wish__btn[disabled] { cursor: default; opacity: 0.55; animation: none; }
 
+/* ── the note button ─────────────────────────────────────────────────── */
+
+.note-btn-row {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 clamp(6px, 1vh, 12px);
+}
+
+.note__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0.62em 1.4em;
+  border: 1px solid rgba(247, 195, 212, 0.35);
+  border-radius: 999px;
+  background: rgba(247, 195, 212, 0.10);
+  color: #d8a8c0;
+  font: inherit;
+  font-size: clamp(0.55rem, 1.3vw, 0.7rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(247, 195, 212, 0.10);
+  transition: color 0.25s, border-color 0.25s, background 0.25s, transform 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.note__btn:hover,
+.note__btn:focus-visible {
+  color: #ffe8f0;
+  border-color: var(--rose);
+  background: rgba(247, 195, 212, 0.22);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.note__btn:focus-visible { outline: 2px solid rgba(247, 195, 212, 0.5); outline-offset: 3px; }
+
 /* ── the note ────────────────────────────────────────────────────────── */
 
 .note {

@@ -23,12 +23,12 @@ const CT = Math.cos(TILT);
 const ST = Math.sin(TILT);
 
 /** Where the cake sits in the scene. Lower and much nearer than the bouquet. */
-const ANCHOR = { x: 0, y: -1.12, z: -0.95 };
+const ANCHOR = { x: 0, y: -1.52, z: -0.95 };
 
 /** Cake dimensions, in world units. */
 const BASE_Y = 0;
-const T1 = { y: 0.02, h: 0.27, rx: 0.60, rz: 0.245 };
-const T2 = { y: 0.29, h: 0.23, rx: 0.425, rz: 0.175 };
+const T1 = { y: 0.02, h: 0.30, rx: 0.50, rz: 0.300 };
+const T2 = { y: 0.32, h: 0.25, rx: 0.350, rz: 0.205 };
 const TOP = T2.y + T2.h;
 
 export function buildCake(base = 0) {
@@ -64,11 +64,17 @@ export function buildCake(base = 0) {
 
   const put = (col, tone, x, y, z) => {
     const w = toWorld(x, y, z);
+    // Glyph floor. The middle of the brightness ramp is punctuation
+    // (`* / \ |`), so a large flat surface — a cylinder wall — turns into a
+    // woven texture that no longer reads as a solid object. Pushing the cake
+    // into the dense end of the ramp keeps the shading while making it look
+    // like cake.
+    const dense = 140 + tone * 0.45;
     cloud.add({
       closed: w, open: w, pivot: w,
       col: base + col,
       kind: KIND.FOLIAGE,
-      tone,
+      tone: dense | 0,
       u: 1,
       fi: 0,
       jit: (rnd() * 255) | 0,
@@ -88,7 +94,7 @@ export function buildCake(base = 0) {
       const front = 0.5 - 0.5 * sa;           // smaller z is nearer the camera
       for (let r = 0; r <= rows; r++) {
         const v = r / rows;
-        const tone = 66 + 118 * front * (0.62 + 0.38 * v) + 26 * v;
+        const tone = 44 + 172 * Math.pow(front, 1.8) + 34 * v;
         put(col, tone | 0, ca * rx, cy + v * h, sa * rz);
       }
     }
@@ -109,16 +115,30 @@ export function buildCake(base = 0) {
   /* ── frosting: a rim with scalloped drips ─────────────────────────────── */
 
   function frosting(cy, rx, rz, phase, steps) {
+    // A continuous rim first…
     for (let a = 0; a < steps; a++) {
       const ang = (a / steps) * TAU;
       const ca = Math.cos(ang);
       const sa = Math.sin(ang);
       const front = 0.5 - 0.5 * sa;
-      const drip = 0.055 + 0.050 * (0.5 + 0.5 * Math.sin(ang * 6 + phase));
-      for (let r = 0; r <= 10; r++) {
-        const t = r / 10;
-        put(frostCol, (214 + 40 * front - 92 * t) | 0,
-          ca * (rx + 0.008), cy + 0.016 - t * drip, sa * (rz + 0.006));
+      put(frostCol, (232 + 22 * front) | 0, ca * (rx + 0.008), cy + 0.012, sa * (rz + 0.006));
+      put(frostCol, (212 + 26 * front) | 0, ca * (rx + 0.008), cy + 0.004, sa * (rz + 0.006));
+    }
+
+    // …then a handful of separate drips hanging off it. Drawing a drip at
+    // every step turned the whole wall into a wavy curtain, which is what
+    // made the cake read as a striped box instead of a frosted tier.
+    const drips = 11;
+    for (let d = 0; d < drips; d++) {
+      const ang = (d / drips) * TAU + phase * 0.6;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const front = 0.5 - 0.5 * sa;
+      const len = 0.055 + 0.10 * (0.5 + 0.5 * Math.sin(ang * 3 + phase));
+      for (let r = 0; r <= 9; r++) {
+        const t = r / 9;
+        put(frostCol, (222 + 26 * front - 74 * t) | 0,
+          ca * (rx + 0.008), cy - t * len, sa * (rz + 0.006));
       }
     }
   }
@@ -126,16 +146,16 @@ export function buildCake(base = 0) {
   /* ── build ────────────────────────────────────────────────────────────── */
 
   // plate
-  topDisc(BASE_Y, 0.72, 0.30, plateCol, 128, 32);
+  topDisc(BASE_Y, 0.62, 0.375, plateCol, 128, 30);
   for (let a = 0; a < 96; a++) {
     const ang = (a / 96) * TAU;
     const ca = Math.cos(ang);
     const sa = Math.sin(ang);
-    put(plateCol, (150 + 70 * (0.5 - 0.5 * sa)) | 0, ca * 0.72, BASE_Y - 0.008, sa * 0.30);
+    put(plateCol, (150 + 70 * (0.5 - 0.5 * sa)) | 0, ca * 0.62, BASE_Y - 0.008, sa * 0.375);
   }
 
   // bottom tier
-  wall(T1.y, T1.h, T1.rx, T1.rz, bodyCol, 132, 15);
+  wall(T1.y, T1.h, T1.rx, T1.rz, bodyCol, 168, 16);
   // a second, darker wall inset just behind the front face reads as shadow
   for (let a = 0; a < 70; a++) {
     const ang = (a / 70) * TAU;
@@ -146,11 +166,11 @@ export function buildCake(base = 0) {
       put(bodyDeep, 92, ca * (T1.rx + 0.004), T1.y + (r / 8) * T1.h, sa * (T1.rz + 0.003));
     }
   }
-  frosting(T1.y + T1.h, T1.rx, T1.rz, 0.4, 132);
+  frosting(T1.y + T1.h, T1.rx, T1.rz, 0.4, 168);
 
   // top tier
-  wall(T2.y, T2.h, T2.rx, T2.rz, bodyCol, 104, 13);
-  frosting(T2.y + T2.h, T2.rx, T2.rz, 1.9, 104);
+  wall(T2.y, T2.h, T2.rx, T2.rz, bodyCol, 132, 14);
+  frosting(T2.y + T2.h, T2.rx, T2.rz, 1.9, 132);
   topDisc(TOP + 0.004, T2.rx, T2.rz, frostCol, 214, 24);
 
   // a pink band between the tiers
@@ -158,8 +178,8 @@ export function buildCake(base = 0) {
     const ang = (a / 120) * TAU;
     const ca = Math.cos(ang);
     const sa = Math.sin(ang);
-    put(frostDeep, (176 + 44 * (0.5 - 0.5 * sa)) | 0, ca * (T1.rx + 0.010), T1.y + T1.h - 0.035, sa * (T1.rz + 0.008));
-    put(frostDeep, (150 + 40 * (0.5 - 0.5 * sa)) | 0, ca * (T1.rx + 0.010), T1.y + T1.h - 0.062, sa * (T1.rz + 0.008));
+    put(frostDeep, (176 + 44 * (0.5 - 0.5 * sa)) | 0, ca * (T1.rx + 0.010), T1.y + T1.h - 0.045, sa * (T1.rz + 0.008));
+    put(frostDeep, (150 + 40 * (0.5 - 0.5 * sa)) | 0, ca * (T1.rx + 0.010), T1.y + T1.h - 0.082, sa * (T1.rz + 0.008));
   }
 
   // sprinkles on the top tier
@@ -177,9 +197,9 @@ export function buildCake(base = 0) {
   const N_CANDLES = 5;
 
   for (let i = 0; i < N_CANDLES; i++) {
-    const x = (i - (N_CANDLES - 1) / 2) * 0.13;
+    const x = (i - (N_CANDLES - 1) / 2) * 0.105;
     const z = Math.sin(i * 1.9) * 0.018;
-    const h = 0.17 + (i % 2 ? 0.020 : -0.012);
+    const h = 0.14 + (i % 2 ? 0.018 : -0.010);
     const col = candleCols[i % candleCols.length];
 
     // candle body: two columns of points, plus a stripe every few steps

@@ -40,7 +40,7 @@ const VIEW_H = 2.05;
  */
 const EXT = {
   topY: 0.99, topZ: -0.20,    // tallest flower head
-  botY: -1.24, botZ: -0.67,   // the front lip of the cake's plate
+  botY: -1.67, botZ: -0.60,   // the front lip of the cake's plate
 };
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -84,15 +84,29 @@ export class Scene {
     const name = (this.config.name || '').trim().toUpperCase();
     const top = (this.config.titleTop || 'HAPPY BIRTHDAY').toUpperCase();
 
+    // Two lines so each word can be bigger and read clearly instead of one
+    // cramped string. "HAPPY BIRTHDAY" sits above, "HIMADRI" below it — both
+    // behind the flowers, plotted before the bouquet so the flowers overwrite
+    // anything they cover.
+    const lines = [{
+      text: top,
+      size: 0.105,
+      center: 0.105,
+      maxWidth: 0.92,
+    }];
+    if (name) {
+      lines.push({
+        text: name,
+        size: 0.185,
+        center: 0.285,
+        maxWidth: 0.92,
+      });
+    }
+
     this.titleCells = buildTitleMask({
       cols: this.grid.cols,
       rows: this.grid.rows,
-      lines: [{
-        text: name ? `${top} ${name}` : top,
-        size: 0.125,
-        center: 0.135,
-        maxWidth: 0.97,
-      }],
+      lines,
     });
   }
 
@@ -391,13 +405,15 @@ export class Scene {
       const col = idx % cols;
       const row = (idx / cols) | 0;
 
-      // Dither: drop one cell in six so the letters are made of sparse
-      // characters instead of a solid slab of ink.
-      if (((col * 5 + row * 11) & 7) === 0) continue;
+      // Lighter dither: drop one cell in sixteen so the letters read as
+      // solid words instead of a sprinkle of dots.
+      if (((col * 5 + row * 11) & 15) === 0) continue;
 
-      const glyph = ((col + row * 3) & 3) === 0 ? 2 : 0;   // ':' or '.'
+      // '*' and '+' are dense glyphs, so the lettering stands out against
+      // the bouquet behind it.
+      const glyph = ((col + row * 3) & 3) === 0 ? 7 : 6;   // '*' or '+'
       const slot = row < g.rows * 0.26 ? this.titleRose : this.titleCream;
-      g.plot(col, row, glyph, slot * 8 + 3);
+      g.plot(col, row, glyph, slot * 8 + 5);
     }
   }
 
